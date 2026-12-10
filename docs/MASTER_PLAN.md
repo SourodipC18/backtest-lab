@@ -70,10 +70,10 @@
 - [x] Stress-testing scenarios (cost shock, slippage shock, delayed execution, volatility/gap shocks).
 
 ### Phase 6 — Advanced Research Workspace
-- [ ] Strategy Comparison (`/comparison`) with aligned evaluation periods & incompatibility warnings.
-- [ ] Immutable Experiment History (`/experiments`) with dataset hash, seed, tags, notes, reproducibility.
-- [ ] Dynamic Overview Dashboard (`/dashboard`) driven exclusively by actual user experiments.
-- [ ] Extensible multi-asset portfolio foundation (separately tested).
+- [x] Strategy Comparison (`/comparison`) with aligned evaluation periods & incompatibility warnings.
+- [x] Immutable Experiment History (`/experiments`) with dataset hash, seed, tags, notes, reproducibility.
+- [x] Dynamic Overview Dashboard (`/dashboard`) driven exclusively by actual user experiments.
+- [x] Extensible multi-asset portfolio foundation (separately tested).
 
 ### Phase 7 — Market Data Integrations & Professional Exports
 - [ ] Next.js `/api/market-data` route with provider adapters, validation, caching, rate limiting, and no-key/optional-key support.

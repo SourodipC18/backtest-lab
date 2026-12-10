@@ -1,5 +1,11 @@
 # BacktestLab — Changelog
 
+## [0.7.0] — Phase 6: Advanced Research Workspace
+- Implemented immutable `ExperimentRecord` ledger with dataset content hash, strategy snapshot, engine version, tags, research notes, and IndexedDB persistence (`src/types/experiment.ts`, `src/stores/experimentStore.ts`, `src/app/experiments/page.tsx`).
+- Implemented aligned Strategy Comparison engine and workspace (`src/lib/quant/comparison.ts`, `src/app/comparison/page.tsx`) with normalized equity curves, comparative drawdowns, risk-return scatter, correlation matrix, and currency/frequency/dataset incompatibility warnings.
+- Updated Overview Dashboard (`/dashboard`) to dynamically reflect persisted datasets, strategies, experiments, and latest backtest metrics.
+- Added separately tested multi-asset portfolio foundation (`src/lib/quant/portfolioMultiAsset.ts`) supporting equal-weight, custom weights, inverse-volatility risk parity, and periodic rebalancing.
+
 ## [0.6.0] — Phase 5: Monte Carlo, Stress Testing & Optimization
 - Implemented seeded Monte Carlo simulation engine (`src/lib/quant/monteCarlo.ts`) supporting Trade Permutation, Trade Bootstrap, and Daily Block Bootstrap with terminal VaR/CVaR and drawdown exceedance probabilities.
 - Implemented bounded 2D parameter grid optimization and neighbor-stability scoring (`src/lib/quant/optimization.ts`), strictly causal rolling/expanding Walk-Forward Analysis with optional holdout (`src/lib/quant/walkForward.ts`), and 5 hypothetical stress-testing scenarios (`src/lib/quant/stressTesting.ts`).

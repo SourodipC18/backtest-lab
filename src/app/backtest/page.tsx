@@ -12,6 +12,7 @@ import { runBacktest } from "@/lib/quant/engine";
 import { compileStrategy, summarizeRuleNode } from "@/lib/quant/ruleCompiler";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
 import { useBacktestStore } from "@/stores/backtestStore";
+import { useExperimentStore } from "@/stores/experimentStore";
 import { useMarketDataStore } from "@/stores/marketDataStore";
 import { useStrategyStore } from "@/stores/strategyStore";
 import { useWorkstationStore } from "@/stores/workstationStore";
@@ -41,6 +42,10 @@ export default function BacktestPage() {
   const selectedTradeId = useBacktestStore((s) => s.selectedTradeId);
   const setSelectedTradeId = useBacktestStore((s) => s.setSelectedTradeId);
   const setBacktestOutput = useBacktestStore((s) => s.setBacktestOutput);
+  const saveCurrentRunAsExperiment = useExperimentStore(
+    (s) => s.saveCurrentRunAsExperiment
+  );
+  const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
     void initDatasets();
@@ -109,6 +114,18 @@ export default function BacktestPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {lastRunResult ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const saved = await saveCurrentRunAsExperiment();
+                  if (saved) setSavedNotice(true);
+                }}
+              >
+                {savedNotice ? "Saved to History" : "Save Experiment"}
+              </Button>
+            ) : null}
             <Button asChild variant="outline" size="sm">
               <Link href="/analytics">Performance Analytics</Link>
             </Button>

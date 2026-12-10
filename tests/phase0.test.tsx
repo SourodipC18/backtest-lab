@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { WORKSPACE_NAV_ITEMS } from "@/lib/navigation";
 import { formatCurrency, formatPercent, formatRatio } from "@/lib/utils/format";
 import { useWorkstationStore } from "@/stores/workstationStore";
@@ -11,7 +11,7 @@ import { ThemeSync } from "@/components/layout/ThemeSync";
 import LandingPage from "@/app/page";
 import DashboardPage from "@/app/dashboard/page";
 import SettingsPage from "@/app/settings/page";
-import ComparisonPage from "@/app/comparison/page";
+import ReportsPage from "@/app/reports/page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -49,6 +49,8 @@ describe("Phase 0 — Formatters & Navigation Contract", () => {
       "risk",
       "monte-carlo",
       "optimization",
+      "comparison",
+      "experiments",
       "settings",
     ]);
   });
@@ -83,7 +85,7 @@ describe("Phase 0 — Workstation Store, Theme & Shell", () => {
     expect(screen.getByText("BacktestLab")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Market Data")).toBeInTheDocument();
-    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/i }));
     expect(useWorkstationStore.getState().sidebarCollapsed).toBe(true);
@@ -142,15 +144,17 @@ describe("Phase 0 — Pages", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders DashboardPage with honest empty states and no fabricated metrics", () => {
+  it("renders DashboardPage with honest empty states and no fabricated metrics", async () => {
     render(
       <TooltipProvider>
         <DashboardPage />
       </TooltipProvider>
     );
 
-    expect(screen.getByText("No Executed Backtests Yet")).toBeInTheDocument();
-    expect(screen.getByText("Market Data Library Ready")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("No Executed Backtests Yet")).toBeInTheDocument();
+    });
+    expect(screen.getByText("No Saved Experiments Yet")).toBeInTheDocument();
   });
 
   it("allows switching theme and annualization conventions on SettingsPage", () => {
@@ -170,13 +174,13 @@ describe("Phase 0 — Pages", () => {
   it("renders PlannedModuleState cleanly on unfinished module routes", () => {
     render(
       <TooltipProvider>
-        <ComparisonPage />
+        <ReportsPage />
       </TooltipProvider>
     );
 
     expect(
-      screen.getByRole("heading", { name: "Strategy Comparison" })
+      screen.getByRole("heading", { name: "Institutional Reports & Exports" })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Phase 6 — Planned/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 7 — Planned/i)).toBeInTheDocument();
   });
 });

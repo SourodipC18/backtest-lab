@@ -156,3 +156,63 @@ export async function deletePersistedStrategy(id: string): Promise<void> {
     };
   });
 }
+
+import type { ExperimentRecord } from "@/types/experiment";
+
+export async function loadPersistedExperiments(): Promise<ExperimentRecord[]> {
+  if (!isIndexedDbAvailable()) return [];
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_EXPERIMENTS, "readonly");
+    const store = tx.objectStore(STORE_EXPERIMENTS);
+    const req = store.getAll();
+    req.onsuccess = () => {
+      db.close();
+      const list = (req.result as ExperimentRecord[]) ?? [];
+      list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      resolve(list);
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to read experiments from IndexedDB."));
+    };
+  });
+}
+
+export async function savePersistedExperiment(
+  experiment: ExperimentRecord
+): Promise<void> {
+  if (!isIndexedDbAvailable()) return;
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_EXPERIMENTS, "readwrite");
+    const store = tx.objectStore(STORE_EXPERIMENTS);
+    const req = store.put(experiment);
+    req.onsuccess = () => {
+      db.close();
+      resolve();
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to save experiment to IndexedDB."));
+    };
+  });
+}
+
+export async function deletePersistedExperiment(id: string): Promise<void> {
+  if (!isIndexedDbAvailable()) return;
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_EXPERIMENTS, "readwrite");
+    const store = tx.objectStore(STORE_EXPERIMENTS);
+    const req = store.delete(id);
+    req.onsuccess = () => {
+      db.close();
+      resolve();
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to delete experiment from IndexedDB."));
+    };
+  });
+}
