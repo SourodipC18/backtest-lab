@@ -1,5 +1,12 @@
 # BacktestLab — Changelog
 
+## [0.4.0] — Phase 3: Visual Strategy Builder
+- Added typed declarative Rule AST schema and Zod validator (`src/types/strategy.ts`, `src/lib/validation/strategySchema.ts`).
+- Implemented causal Rule AST compiler, human-readable logic summarizer, and price-scale overlay extractor (`src/lib/quant/ruleCompiler.ts`).
+- Implemented all 10 documented starter strategy templates with parameterized builders (`src/lib/quant/strategyTemplates.ts`).
+- Added IndexedDB strategy persistence and management store supporting save, duplicate, rename, delete, reset, and JSON import/export (`src/stores/strategyStore.ts`).
+- Built Visual Strategy Builder (`/strategy-builder`) with nested `AND`/`OR`/`NOT` rule editor (`RuleBuilder.tsx`), Lightweight Charts indicator overlay preview (`PriceOverlayChart.tsx`), and full execution/risk parameter configuration; integrated custom/template strategies directly into `/backtest`.
+
 ## [0.3.0] — Phase 2: Quantitative Backtesting Engine
 - Implemented 14 technical indicators with documented warm-up `null` behavior and Wilder's smoothing for RSI and ATR (`src/lib/quant/indicators.ts`).
 - Built pure TypeScript causal bar-by-bar simulation engine enforcing `t` close → `t+1` open execution by default, plus optional `same-close` mode with explicit lookahead warning (`src/lib/quant/engine.ts`).

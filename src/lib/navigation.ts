@@ -26,7 +26,7 @@ export const WORKSPACE_NAV_ITEMS: NavItem[] = [
     label: "Strategy Builder",
     href: "/strategy-builder",
     iconName: "Workflow",
-    status: "planned",
+    status: "ready",
     phase: "Phase 3",
     description: "Starter templates, typed visual rule composer, and execution assumptions.",
     shortcut: "G S",

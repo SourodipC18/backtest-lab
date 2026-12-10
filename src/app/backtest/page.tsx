@@ -2,58 +2,55 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Play, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { Play, AlertTriangle, CheckCircle2, Info, Sliders } from "lucide-react";
 import { WorkstationShell } from "@/components/layout/WorkstationShell";
 import { EquityBenchmarkChart } from "@/components/charts/EquityBenchmarkChart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { runBacktest } from "@/lib/quant/engine";
-import { rsi, sma } from "@/lib/quant/indicators";
+import { compileStrategy, summarizeRuleNode } from "@/lib/quant/ruleCompiler";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
 import { useMarketDataStore } from "@/stores/marketDataStore";
+import { useStrategyStore } from "@/stores/strategyStore";
 import { useWorkstationStore } from "@/stores/workstationStore";
-import type {
-  BacktestConfig,
-  BacktestResult,
-  ExecutionTiming,
-  PositionSizingMode,
-  StrategySignalEvaluator,
-} from "@/types/quant";
-
-type QuickStrategyKey = "sma-crossover" | "rsi-reversion" | "buy-and-hold";
+import type { BacktestResult, ExecutionTiming } from "@/types/quant";
 
 export default function BacktestPage() {
   const datasets = useMarketDataStore((s) => s.datasets);
   const initDatasets = useMarketDataStore((s) => s.initDatasets);
   const selectDataset = useMarketDataStore((s) => s.selectDataset);
 
+  const strategies = useStrategyStore((s) => s.strategies);
+  const initStrategies = useStrategyStore((s) => s.initStrategies);
+  const selectStrategy = useStrategyStore((s) => s.selectStrategy);
+
   const activeDatasetId = useWorkstationStore((s) => s.activeDatasetId);
+  const activeStrategyId = useWorkstationStore((s) => s.activeStrategyId);
   const annualizationFactor = useWorkstationStore((s) => s.annualizationFactor);
   const riskFreeRate = useWorkstationStore((s) => s.riskFreeRate);
   const dateRange = useWorkstationStore((s) => s.dateRange);
-  const setActiveStrategy = useWorkstationStore((s) => s.setActiveStrategy);
 
-  const [strategyKey, setStrategyKey] = useState<QuickStrategyKey>("sma-crossover");
-  const [fastPeriod, setFastPeriod] = useState(20);
-  const [slowPeriod, setSlowPeriod] = useState(50);
-  const [initialCapital, setInitialCapital] = useState(10_000);
-  const [executionTiming, setExecutionTiming] = useState<ExecutionTiming>("next-open");
-  const [sizingMode, setSizingMode] = useState<PositionSizingMode>("percent-equity");
-  const [sizingPct, setSizingPct] = useState(95);
-  const [commissionBps, setCommissionBps] = useState(5);
-  const [slippageBps, setSlippageBps] = useState(5);
-  const [stopLossPct, setStopLossPct] = useState<number>(8);
-  const [takeProfitPct, setTakeProfitPct] = useState<number>(0);
+  const [executionOverride, setExecutionOverride] = useState<ExecutionTiming | null>(
+    null
+  );
   const [logScale, setLogScale] = useState(false);
+  const [lastRunResult, setLastRunResult] = useState<BacktestResult | null>(null);
 
   useEffect(() => {
     void initDatasets();
-  }, [initDatasets]);
+    void initStrategies();
+  }, [initDatasets, initStrategies]);
 
   const activeDataset = useMemo(
     () => datasets.find((d) => d.metadata.id === activeDatasetId) ?? datasets[0] ?? null,
     [datasets, activeDatasetId]
+  );
+
+  const activeStrategy = useMemo(
+    () =>
+      strategies.find((s) => s.id === activeStrategyId) ?? strategies[0] ?? null,
+    [strategies, activeStrategyId]
   );
 
   const filteredBars = useMemo(() => {
@@ -63,109 +60,16 @@ export default function BacktestPage() {
     );
   }, [activeDataset, dateRange]);
 
-  const [lastRunResult, setLastRunResult] = useState<BacktestResult | null>(null);
-
   const executeSimulation = () => {
-    if (filteredBars.length === 0) return;
-
-    const closes = filteredBars.map((b) => b.close);
-    const fastSma = sma(closes, Math.max(2, fastPeriod));
-    const slowSma = sma(closes, Math.max(fastPeriod + 1, slowPeriod));
-    const rsiSeries = rsi(closes, 14);
-
-    const evaluator: StrategySignalEvaluator = ({ barIndex, hasPosition }) => {
-      if (strategyKey === "buy-and-hold") {
-        return !hasPosition
-          ? { action: "buy", reason: "Buy and Hold Entry" }
-          : { action: "hold" };
-      }
-
-      if (strategyKey === "rsi-reversion") {
-        const currRsi = rsiSeries[barIndex];
-        if (currRsi === null || currRsi === undefined) return { action: "hold" };
-        if (!hasPosition && currRsi < 30) {
-          return { action: "buy", reason: `RSI(14) = ${currRsi.toFixed(1)} < 30` };
-        }
-        if (hasPosition && currRsi > 70) {
-          return { action: "sell", reason: `RSI(14) = ${currRsi.toFixed(1)} > 70` };
-        }
-        return { action: "hold" };
-      }
-
-      // SMA Crossover
-      if (barIndex < 1) return { action: "hold" };
-      const fCurr = fastSma[barIndex];
-      const sCurr = slowSma[barIndex];
-      const fPrev = fastSma[barIndex - 1];
-      const sPrev = slowSma[barIndex - 1];
-      if (
-        fCurr === null ||
-        fCurr === undefined ||
-        sCurr === null ||
-        sCurr === undefined ||
-        fPrev === null ||
-        fPrev === undefined ||
-        sPrev === null ||
-        sPrev === undefined
-      ) {
-        return { action: "hold" };
-      }
-      if (!hasPosition && fPrev <= sPrev && fCurr > sCurr) {
-        return {
-          action: "buy",
-          reason: `SMA(${fastPeriod}) crossed above SMA(${slowPeriod})`,
-        };
-      }
-      if (hasPosition && fPrev >= sPrev && fCurr < sCurr) {
-        return {
-          action: "sell",
-          reason: `SMA(${fastPeriod}) crossed below SMA(${slowPeriod})`,
-        };
-      }
-      return { action: "hold" };
-    };
-
-    const config: BacktestConfig = {
-      initialCapital: Math.max(100, initialCapital),
-      executionTiming,
-      positionSizing: {
-        mode: sizingMode,
-        value:
-          sizingMode === "percent-equity"
-            ? Math.min(1, Math.max(0.05, sizingPct / 100))
-            : 1,
-        allowFractional: true,
-      },
-      transactionCosts: {
-        commissionMode: commissionBps > 0 ? "bps" : "none",
-        commissionValue: Math.max(0, commissionBps),
-        minCommission: 0,
-        slippageBps: Math.max(0, slippageBps),
-      },
-      riskControls: {
-        stopLossPct: stopLossPct > 0 ? stopLossPct / 100 : null,
-        takeProfitPct: takeProfitPct > 0 ? takeProfitPct / 100 : null,
-        trailingStopPct: null,
-        maxPositionSizePct: null,
-        maxPortfolioExposurePct: null,
-        maxHoldingBars: null,
-        maxPortfolioDrawdownHaltPct: null,
-        conservativeSameBarPolicy: "stop-first",
-      },
-      closeOpenPositionAtEnd: true,
+    if (!activeStrategy || filteredBars.length === 0) return;
+    const compiled = compileStrategy(activeStrategy, filteredBars);
+    const config = {
+      ...activeStrategy.backtestConfig,
+      executionTiming: executionOverride ?? activeStrategy.backtestConfig.executionTiming,
       annualizationFactor,
       riskFreeRate,
-      benchmark: "buy-and-hold",
     };
-
-    const labelMap: Record<QuickStrategyKey, string> = {
-      "sma-crossover": `SMA(${fastPeriod}/${slowPeriod})`,
-      "rsi-reversion": "RSI(14) Mean Rev",
-      "buy-and-hold": "Buy & Hold",
-    };
-    setActiveStrategy(strategyKey, labelMap[strategyKey]);
-
-    const res = runBacktest(filteredBars, evaluator, config);
+    const res = runBacktest(filteredBars, compiled.evaluator, config);
     setLastRunResult(res);
   };
 
@@ -176,20 +80,23 @@ export default function BacktestPage() {
           <div>
             <div className="flex items-center gap-2">
               <Badge variant="positive">Phase 2 Engine Active</Badge>
-              <Badge variant="planned">Phase 3–4 Builder & Full Analytics Upcoming</Badge>
+              <Badge variant="positive">Phase 3 Strategies Integrated</Badge>
             </div>
             <h1 className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
               Backtest Lab Terminal
             </h1>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Deterministic causal bar-by-bar simulation engine (`Bar t Close → Bar t+1
-              Open`). All results below are computed live by the pure TypeScript engine.
+              Run any template or custom AST strategy from Strategy Builder through the
+              causal bar-by-bar simulation engine.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href="/datasets">Change Dataset</Link>
+              <Link href="/strategy-builder">
+                <Sliders className="h-3.5 w-3.5" />
+                Edit Strategy Rules
+              </Link>
             </Button>
             <Button variant="primary" size="sm" onClick={executeSimulation}>
               <Play className="h-3.5 w-3.5" />
@@ -199,16 +106,16 @@ export default function BacktestPage() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-12">
-          {/* Left Panel: Strategy & Execution Parameters */}
+          {/* Left Panel */}
           <Card className="lg:col-span-4">
             <CardHeader>
-              <CardTitle>Simulation Configuration</CardTitle>
+              <CardTitle>Run Configuration</CardTitle>
               <Badge variant="info">{filteredBars.length} bars</Badge>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
               <div>
                 <label className="block text-[11px] text-[var(--text-secondary)]">
-                  Active Dataset
+                  Dataset
                 </label>
                 <select
                   value={activeDataset?.metadata.id ?? ""}
@@ -225,167 +132,66 @@ export default function BacktestPage() {
 
               <div>
                 <label className="block text-[11px] text-[var(--text-secondary)]">
-                  Engine Test Strategy
+                  Strategy (Template or Saved)
                 </label>
                 <select
-                  value={strategyKey}
-                  onChange={(e) => setStrategyKey(e.target.value as QuickStrategyKey)}
+                  value={activeStrategy?.id ?? ""}
+                  onChange={(e) => {
+                    selectStrategy(e.target.value);
+                    setExecutionOverride(null);
+                  }}
                   className="mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                 >
-                  <option value="sma-crossover">SMA Crossover (Trend)</option>
-                  <option value="rsi-reversion">RSI(14) Mean Reversion</option>
-                  <option value="buy-and-hold">Buy and Hold</option>
+                  {strategies.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.metadata.name} {s.metadata.isTemplate ? "(Template)" : "(Custom)"}
+                    </option>
+                  ))}
                 </select>
               </div>
 
-              {strategyKey === "sma-crossover" ? (
-                <div className="grid grid-cols-2 gap-2">
+              {activeStrategy ? (
+                <div className="space-y-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-[11px]">
                   <div>
-                    <label className="block text-[11px] text-[var(--text-secondary)]">
-                      Fast SMA
-                    </label>
-                    <input
-                      type="number"
-                      min={2}
-                      max={100}
-                      value={fastPeriod}
-                      onChange={(e) => setFastPeriod(Number(e.target.value) || 20)}
-                      className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                    />
+                    <span className="font-semibold text-[var(--text-muted)]">Entry: </span>
+                    <span className="font-num text-[var(--text-primary)]">
+                      {summarizeRuleNode(activeStrategy.entryRule)}
+                    </span>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-secondary)]">
-                      Slow SMA
-                    </label>
-                    <input
-                      type="number"
-                      min={5}
-                      max={250}
-                      value={slowPeriod}
-                      onChange={(e) => setSlowPeriod(Number(e.target.value) || 50)}
-                      className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                    />
+                    <span className="font-semibold text-[var(--text-muted)]">Exit: </span>
+                    <span className="font-num text-[var(--text-primary)]">
+                      {summarizeRuleNode(activeStrategy.exitRule)}
+                    </span>
+                  </div>
+                  <div className="font-num flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-[10px] text-[var(--text-secondary)]">
+                    <span>Cap: {formatCurrency(activeStrategy.backtestConfig.initialCapital, "USD", 0)}</span>
+                    <span>·</span>
+                    <span>Sizing: {activeStrategy.backtestConfig.positionSizing.mode}</span>
+                    <span>·</span>
+                    <span>Slip: {activeStrategy.backtestConfig.transactionCosts.slippageBps} bps</span>
                   </div>
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Initial Capital ($)
-                  </label>
-                  <input
-                    type="number"
-                    min={100}
-                    step={1000}
-                    value={initialCapital}
-                    onChange={(e) => setInitialCapital(Number(e.target.value) || 10000)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Execution Model
-                  </label>
-                  <select
-                    value={executionTiming}
-                    onChange={(e) =>
-                      setExecutionTiming(e.target.value as ExecutionTiming)
-                    }
-                    className="mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  >
-                    <option value="next-open">Next Bar Open (Safe)</option>
-                    <option value="same-close">Same Bar Close (Bias Risk)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Position Sizing
-                  </label>
-                  <select
-                    value={sizingMode}
-                    onChange={(e) => setSizingMode(e.target.value as PositionSizingMode)}
-                    className="mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  >
-                    <option value="percent-equity">% of Equity</option>
-                    <option value="full-equity">Full Portfolio</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Allocation (%)
-                  </label>
-                  <input
-                    type="number"
-                    min={5}
-                    max={100}
-                    disabled={sizingMode === "full-equity"}
-                    value={sizingMode === "full-equity" ? 100 : sizingPct}
-                    onChange={(e) => setSizingPct(Number(e.target.value) || 95)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs disabled:opacity-50"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Commission (bps)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={500}
-                    value={commissionBps}
-                    onChange={(e) => setCommissionBps(Number(e.target.value) || 0)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Slippage (bps)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={500}
-                    value={slippageBps}
-                    onChange={(e) => setSlippageBps(Number(e.target.value) || 0)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Stop Loss % (0 = off)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={90}
-                    value={stopLossPct}
-                    onChange={(e) => setStopLossPct(Number(e.target.value) || 0)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[var(--text-secondary)]">
-                    Take Profit % (0 = off)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={300}
-                    value={takeProfitPct}
-                    onChange={(e) => setTakeProfitPct(Number(e.target.value) || 0)}
-                    className="font-num mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-xs"
-                  />
-                </div>
+              <div>
+                <label className="block text-[11px] text-[var(--text-secondary)]">
+                  Execution Model
+                </label>
+                <select
+                  value={
+                    executionOverride ??
+                    activeStrategy?.backtestConfig.executionTiming ??
+                    "next-open"
+                  }
+                  onChange={(e) =>
+                    setExecutionOverride(e.target.value as ExecutionTiming)
+                  }
+                  className="mt-1 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
+                >
+                  <option value="next-open">Next Bar Open (Safe)</option>
+                  <option value="same-close">Same Bar Close (Bias Warning)</option>
+                </select>
               </div>
 
               <Button
@@ -423,8 +229,8 @@ export default function BacktestPage() {
                     <Info className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
                     <span>
                       Simulated on <strong>{activeDataset.metadata.symbol}</strong>{" "}
-                      (Synthetic Regime Dataset). Hypothetical results do not represent
-                      live trading.
+                      (Synthetic Regime Dataset). Hypothetical results do not guarantee
+                      future returns.
                     </span>
                   </div>
                 ) : null}
@@ -497,7 +303,7 @@ export default function BacktestPage() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <CardTitle>Strategy vs. Buy-and-Hold Equity</CardTitle>
+                      <CardTitle>Strategy vs. Benchmark Equity</CardTitle>
                       <Badge variant="positive">
                         <CheckCircle2 className="h-3 w-3" />
                         Reconciled
@@ -596,11 +402,11 @@ export default function BacktestPage() {
               <Card>
                 <CardContent className="flex h-80 flex-col items-center justify-center p-6 text-center">
                   <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    Configure Parameters & Run Simulation
+                    Select Strategy & Run Simulation
                   </p>
                   <p className="mt-1 max-w-md text-xs text-[var(--text-secondary)]">
-                    Select a strategy, execution timing, transaction costs, and stop-loss
-                    rules on the left, then click <strong>Run Causal Backtest</strong>.
+                    Choose a dataset and any template or custom strategy on the left,
+                    then click <strong>Run Causal Backtest</strong>.
                   </p>
                   <Button
                     variant="primary"

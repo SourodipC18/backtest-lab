@@ -53,10 +53,10 @@
 - [x] Comprehensive reference & invariant unit tests.
 
 ### Phase 3 — Visual Strategy Builder
-- [ ] 10 starter strategy templates with full parameter schemas, rationale, and limitations.
-- [ ] Typed declarative rule AST (`AND`, `OR`, `NOT`, comparisons, crossovers, pct change) — no `eval`.
-- [ ] Strategy Builder workspace (`/strategy-builder`) with parameter controls, execution/risk configuration, indicator overlays, and human-readable logic summary.
-- [ ] IndexedDB strategy persistence + JSON import/export.
+- [x] 10 starter strategy templates with full parameter schemas, rationale, and limitations.
+- [x] Typed declarative rule AST (`AND`, `OR`, `NOT`, comparisons, crossovers, pct change) — no `eval`.
+- [x] Strategy Builder workspace (`/strategy-builder`) with parameter controls, execution/risk configuration, indicator overlays, and human-readable logic summary.
+- [x] IndexedDB strategy persistence + JSON import/export.
 
 ### Phase 4 — Institutional Performance & Risk Analytics
 - [ ] Full return, risk, risk-adjusted, and trade statistics (`metrics.ts`, `risk.ts`, `statistics.ts`).

@@ -100,3 +100,59 @@ export async function deletePersistedDataset(id: string): Promise<void> {
     };
   });
 }
+
+import type { StrategyDefinition } from "@/types/strategy";
+
+export async function loadPersistedStrategies(): Promise<StrategyDefinition[]> {
+  if (!isIndexedDbAvailable()) return [];
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_STRATEGIES, "readonly");
+    const store = tx.objectStore(STORE_STRATEGIES);
+    const req = store.getAll();
+    req.onsuccess = () => {
+      db.close();
+      resolve((req.result as StrategyDefinition[]) ?? []);
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to read strategies from IndexedDB."));
+    };
+  });
+}
+
+export async function savePersistedStrategy(strategy: StrategyDefinition): Promise<void> {
+  if (!isIndexedDbAvailable()) return;
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_STRATEGIES, "readwrite");
+    const store = tx.objectStore(STORE_STRATEGIES);
+    const req = store.put(strategy);
+    req.onsuccess = () => {
+      db.close();
+      resolve();
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to save strategy to IndexedDB."));
+    };
+  });
+}
+
+export async function deletePersistedStrategy(id: string): Promise<void> {
+  if (!isIndexedDbAvailable()) return;
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_STRATEGIES, "readwrite");
+    const store = tx.objectStore(STORE_STRATEGIES);
+    const req = store.delete(id);
+    req.onsuccess = () => {
+      db.close();
+      resolve();
+    };
+    req.onerror = () => {
+      db.close();
+      reject(req.error ?? new Error("Failed to delete strategy from IndexedDB."));
+    };
+  });
+}

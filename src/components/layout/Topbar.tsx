@@ -59,7 +59,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             <Workflow className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
             <span className="text-[var(--text-muted)]">Strategy:</span>
             <span className="font-medium text-[var(--text-primary)]">
-              {activeStrategyName ?? "None (Phase 3)"}
+              {activeStrategyName ?? "Select Strategy"}
             </span>
           </Link>
 
