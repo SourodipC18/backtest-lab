@@ -1,0 +1,15 @@
+# BacktestLab — Phase Status Tracker
+
+Status Legend: `Not started` | `In progress` | `Implemented` | `Tested` | `Verified` | `Blocked`
+
+| Phase | Name | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Project Foundation & Design System | `Verified` | Next.js 16 + TS strict + Tailwind v4 + layout shell, docs, 10 Vitest tests, lint & build verified; note: Electron webview snapshot tool unavailable, verified via RTL + HTTP 200 live server checks |
+| **Phase 1** | Market Data Infrastructure | `Not started` | Next phase: OHLCV model, synthetic regimes, CSV/JSON ingestion, IndexedDB, Explorer |
+| **Phase 2** | Quantitative Backtesting Engine | `Not started` | Indicators, causal bar-by-bar engine, accounting, costs, risk controls, benchmark |
+| **Phase 3** | Visual Strategy Builder | `Not started` | 10 templates, typed rule AST, strategy management & overlays |
+| **Phase 4** | Institutional Performance & Risk Analytics | `Not started` | Metrics suite, interactive charts, monthly heatmap, rolling analytics, trade ledger |
+| **Phase 5** | Monte Carlo, Stress Testing & Optimization | `Not started` | 3 MC methods in Web Worker, parameter grid/heatmap, walk-forward, stress tests |
+| **Phase 6** | Advanced Research Workspace | `Not started` | Strategy comparison, immutable experiment history, dynamic dashboard |
+| **Phase 7** | Market Data Integrations & Professional Exports | `Not started` | `/api/market-data` adapters, print PDF tear sheet, formula-safe CSV/JSON exports |
+| **Phase 8** | Production Hardening & Deployment | `Not started` | Quant reference suite, Playwright E2E, security/a11y audit, Vercel deployment |
