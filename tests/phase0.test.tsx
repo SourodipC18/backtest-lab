@@ -11,7 +11,7 @@ import { ThemeSync } from "@/components/layout/ThemeSync";
 import LandingPage from "@/app/page";
 import DashboardPage from "@/app/dashboard/page";
 import SettingsPage from "@/app/settings/page";
-import BacktestPage from "@/app/backtest/page";
+import StrategyBuilderPage from "@/app/strategy-builder/page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -40,7 +40,7 @@ describe("Phase 0 — Formatters & Navigation Contract", () => {
     const readyItems = WORKSPACE_NAV_ITEMS.filter((i) => i.status === "ready").map(
       (i) => i.id
     );
-    expect(readyItems).toEqual(["overview", "datasets", "settings"]);
+    expect(readyItems).toEqual(["overview", "datasets", "backtest", "settings"]);
   });
 });
 
@@ -73,7 +73,7 @@ describe("Phase 0 — Workstation Store, Theme & Shell", () => {
     expect(screen.getByText("BacktestLab")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Market Data")).toBeInTheDocument();
-    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(9);
+    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(8);
 
     fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/i }));
     expect(useWorkstationStore.getState().sidebarCollapsed).toBe(true);
@@ -160,11 +160,11 @@ describe("Phase 0 — Pages", () => {
   it("renders PlannedModuleState cleanly on unfinished module routes", () => {
     render(
       <TooltipProvider>
-        <BacktestPage />
+        <StrategyBuilderPage />
       </TooltipProvider>
     );
 
-    expect(screen.getByText("Backtest Lab Terminal")).toBeInTheDocument();
-    expect(screen.getByText(/Phase 2 — Planned/i)).toBeInTheDocument();
+    expect(screen.getByText("Visual Strategy Builder")).toBeInTheDocument();
+    expect(screen.getByText(/Phase 3 — Planned/i)).toBeInTheDocument();
   });
 });

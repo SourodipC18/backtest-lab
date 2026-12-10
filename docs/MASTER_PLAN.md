@@ -46,11 +46,11 @@
 - [x] Unit & integration tests for OHLCV validation and ingestion.
 
 ### Phase 2 — Quantitative Backtesting Engine
-- [ ] Technical indicators (`indicators.ts`): SMA, EMA, WMA, RSI (Wilder), ATR (Wilder), Bollinger Bands, MACD, ROC, Momentum, Rolling StdDev, Highest High/Lowest Low, Historical Volatility, Drawdown, Volume MA.
-- [ ] Deterministic bar-by-bar simulation engine (`engine.ts`) with causal execution (`t` close -> `t+1` open) and optional same-bar-close warning mode.
-- [ ] Portfolio accounting (`portfolio.ts`), position sizing, transaction costs (%, bps, fixed, min, slippage), risk controls (stop-loss, take-profit, trailing stop, max holding, max drawdown halt).
-- [ ] Benchmark engine (`benchmark.ts`): Buy-and-hold & cash benchmarks.
-- [ ] Comprehensive reference & invariant unit tests.
+- [x] Technical indicators (`indicators.ts`): SMA, EMA, WMA, RSI (Wilder), ATR (Wilder), Bollinger Bands, MACD, ROC, Momentum, Rolling StdDev, Highest High/Lowest Low, Historical Volatility, Drawdown, Volume MA.
+- [x] Deterministic bar-by-bar simulation engine (`engine.ts`) with causal execution (`t` close -> `t+1` open) and optional same-bar-close warning mode.
+- [x] Portfolio accounting (`portfolio.ts`), position sizing, transaction costs (%, bps, fixed, min, slippage), risk controls (stop-loss, take-profit, trailing stop, max holding, max drawdown halt).
+- [x] Benchmark engine (`benchmark.ts`): Buy-and-hold & cash benchmarks.
+- [x] Comprehensive reference & invariant unit tests.
 
 ### Phase 3 — Visual Strategy Builder
 - [ ] 10 starter strategy templates with full parameter schemas, rationale, and limitations.

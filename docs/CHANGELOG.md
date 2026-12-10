@@ -1,5 +1,12 @@
 # BacktestLab — Changelog
 
+## [0.3.0] — Phase 2: Quantitative Backtesting Engine
+- Implemented 14 technical indicators with documented warm-up `null` behavior and Wilder's smoothing for RSI and ATR (`src/lib/quant/indicators.ts`).
+- Built pure TypeScript causal bar-by-bar simulation engine enforcing `t` close → `t+1` open execution by default, plus optional `same-close` mode with explicit lookahead warning (`src/lib/quant/engine.ts`).
+- Implemented directional slippage, multi-mode commissions, 6 position-sizing modes, gap-aware SL/TP/trailing-stop evaluation (`stop-first` conservative policy), auditable portfolio ledger, and buy-and-hold / cash benchmarks (`execution.ts`, `portfolio.ts`, `benchmark.ts`).
+- Built interactive Backtest Lab runner (`/backtest`) with live strategy vs. benchmark Lightweight Charts equity curve and executed trade table.
+- Added reference and invariant test suite (`tests/phase2.test.ts`).
+
 ## [0.2.0] — Phase 1: Market Data Infrastructure
 - Defined typed OHLCV, dataset metadata, validation report, and gap diagnostics contracts (`src/types/market.ts`).
 - Implemented strict OHLCV validator, date parser, alias column auto-mapper, FNV-1a content hash, and gap detector (`src/lib/validation/ohlcvValidator.ts`).

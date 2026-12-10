@@ -36,7 +36,7 @@ export const WORKSPACE_NAV_ITEMS: NavItem[] = [
     label: "Backtest Lab",
     href: "/backtest",
     iconName: "FlaskConical",
-    status: "planned",
+    status: "ready",
     phase: "Phase 2",
     description: "Deterministic bar-by-bar simulation terminal and interactive equity charts.",
     shortcut: "G B",

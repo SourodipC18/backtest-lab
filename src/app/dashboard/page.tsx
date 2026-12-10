@@ -19,8 +19,8 @@ import { WORKSPACE_NAV_ITEMS } from "@/lib/navigation";
 
 const PHASES = [
   { id: "Phase 0", name: "Project Foundation & Design System", status: "Verified" },
-  { id: "Phase 1", name: "Market Data Infrastructure", status: "Active" },
-  { id: "Phase 2", name: "Quantitative Backtesting Engine", status: "Planned" },
+  { id: "Phase 1", name: "Market Data Infrastructure", status: "Verified" },
+  { id: "Phase 2", name: "Quantitative Backtesting Engine", status: "Active" },
   { id: "Phase 3", name: "Visual Strategy Builder", status: "Planned" },
   { id: "Phase 4", name: "Institutional Performance & Risk Analytics", status: "Planned" },
   { id: "Phase 5", name: "Monte Carlo, Stress Testing & Optimization", status: "Planned" },
