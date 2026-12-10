@@ -1,5 +1,11 @@
 # BacktestLab — Changelog
 
+## [0.5.0] — Phase 4: Institutional Performance & Risk Analytics
+- Implemented statistical, risk, and performance metric modules (`src/lib/quant/statistics.ts`, `src/lib/quant/risk.ts`, `src/lib/quant/metrics.ts`) covering CAGR, Sharpe, Sortino, Calmar, Information Ratio, Beta, Jensen's Alpha, VaR/CVaR, Skewness, Excess Kurtosis, Profit Factor, Expectancy, and compounded monthly/annual return matrices.
+- Built shared `useBacktestStore` for cross-workspace synchronization and trade selection.
+- Built Performance Analytics (`/analytics`) and Risk Analytics (`/risk`) with underwater drawdown curves, monthly return heatmaps, rolling 30/60/90 analytics, trade/daily return distributions, cash vs. invested capital, cumulative transaction costs, benchmark scatterplots, and synchronized TanStack Table trade ledger.
+- Added reference and integration tests (`tests/phase4.test.tsx`).
+
 ## [0.4.0] — Phase 3: Visual Strategy Builder
 - Added typed declarative Rule AST schema and Zod validator (`src/types/strategy.ts`, `src/lib/validation/strategySchema.ts`).
 - Implemented causal Rule AST compiler, human-readable logic summarizer, and price-scale overlay extractor (`src/lib/quant/ruleCompiler.ts`).

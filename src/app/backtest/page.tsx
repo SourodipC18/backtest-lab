@@ -11,10 +11,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { runBacktest } from "@/lib/quant/engine";
 import { compileStrategy, summarizeRuleNode } from "@/lib/quant/ruleCompiler";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
+import { useBacktestStore } from "@/stores/backtestStore";
 import { useMarketDataStore } from "@/stores/marketDataStore";
 import { useStrategyStore } from "@/stores/strategyStore";
 import { useWorkstationStore } from "@/stores/workstationStore";
-import type { BacktestResult, ExecutionTiming } from "@/types/quant";
+import type { ExecutionTiming } from "@/types/quant";
 
 export default function BacktestPage() {
   const datasets = useMarketDataStore((s) => s.datasets);
@@ -35,7 +36,11 @@ export default function BacktestPage() {
     null
   );
   const [logScale, setLogScale] = useState(false);
-  const [lastRunResult, setLastRunResult] = useState<BacktestResult | null>(null);
+
+  const lastRunResult = useBacktestStore((s) => s.latestResult);
+  const selectedTradeId = useBacktestStore((s) => s.selectedTradeId);
+  const setSelectedTradeId = useBacktestStore((s) => s.setSelectedTradeId);
+  const setBacktestOutput = useBacktestStore((s) => s.setBacktestOutput);
 
   useEffect(() => {
     void initDatasets();
@@ -61,7 +66,7 @@ export default function BacktestPage() {
   }, [activeDataset, dateRange]);
 
   const executeSimulation = () => {
-    if (!activeStrategy || filteredBars.length === 0) return;
+    if (!activeStrategy || !activeDataset || filteredBars.length === 0) return;
     const compiled = compileStrategy(activeStrategy, filteredBars);
     const config = {
       ...activeStrategy.backtestConfig,
@@ -70,7 +75,19 @@ export default function BacktestPage() {
       riskFreeRate,
     };
     const res = runBacktest(filteredBars, compiled.evaluator, config);
-    setLastRunResult(res);
+    setBacktestOutput(res, {
+      datasetId: activeDataset.metadata.id,
+      datasetSymbol: activeDataset.metadata.symbol,
+      datasetName: activeDataset.metadata.name,
+      datasetHash: activeDataset.metadata.contentHash,
+      isSynthetic: activeDataset.metadata.isSynthetic,
+      currency: activeDataset.metadata.currency,
+      strategyId: activeStrategy.id,
+      strategyName: activeStrategy.metadata.name,
+      entrySummary: compiled.entrySummary,
+      exitSummary: compiled.exitSummary,
+      executedAt: new Date().toISOString(),
+    });
   };
 
   return (
@@ -92,6 +109,9 @@ export default function BacktestPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/analytics">Performance Analytics</Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/strategy-builder">
                 <Sliders className="h-3.5 w-3.5" />
@@ -320,6 +340,8 @@ export default function BacktestPage() {
                   <CardContent className="p-3">
                     <EquityBenchmarkChart
                       equityCurve={lastRunResult.equityCurve}
+                      trades={lastRunResult.trades}
+                      selectedTradeId={selectedTradeId}
                       logScale={logScale}
                       height={320}
                     />
@@ -348,7 +370,17 @@ export default function BacktestPage() {
                       </thead>
                       <tbody className="divide-y divide-[var(--border-subtle)]">
                         {lastRunResult.trades.map((tr) => (
-                          <tr key={tr.id}>
+                          <tr
+                            key={tr.id}
+                            onClick={() =>
+                              setSelectedTradeId(selectedTradeId === tr.id ? null : tr.id)
+                            }
+                            className={`cursor-pointer ${
+                              selectedTradeId === tr.id
+                                ? "bg-[var(--accent-blue)]/15"
+                                : "hover:bg-[var(--bg-elevated)]/60"
+                            }`}
+                          >
                             <td className="font-num px-3 py-1.5">{tr.id}</td>
                             <td className="font-num px-3 py-1.5">
                               {tr.entryDate} @ {tr.entryPrice.toFixed(2)}

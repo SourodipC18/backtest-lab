@@ -59,9 +59,9 @@
 - [x] IndexedDB strategy persistence + JSON import/export.
 
 ### Phase 4 — Institutional Performance & Risk Analytics
-- [ ] Full return, risk, risk-adjusted, and trade statistics (`metrics.ts`, `risk.ts`, `statistics.ts`).
-- [ ] Interactive Backtest Lab (`/backtest`), Performance Analytics (`/analytics`), Risk Analytics (`/analytics` / dedicated risk views): equity curve, underwater drawdown, monthly heatmap, rolling metrics, distributions, synchronized trade ledger.
-- [ ] Hand-calculated financial reference tests.
+- [x] Full return, risk, risk-adjusted, and trade statistics (`metrics.ts`, `risk.ts`, `statistics.ts`).
+- [x] Interactive Backtest Lab (`/backtest`), Performance Analytics (`/analytics`), Risk Analytics (`/risk` views): equity curve, underwater drawdown, monthly heatmap, rolling metrics, distributions, synchronized trade ledger.
+- [x] Hand-calculated financial reference tests.
 
 ### Phase 5 — Monte Carlo, Stress Testing & Optimization
 - [ ] 3 Monte Carlo methods (Trade Permutation, Trade Bootstrap, Block Bootstrap) in Web Worker with seeded PRNG & cancellation.
