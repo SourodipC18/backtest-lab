@@ -1,5 +1,12 @@
 # BacktestLab — Changelog
 
+## [0.6.0] — Phase 5: Monte Carlo, Stress Testing & Optimization
+- Implemented seeded Monte Carlo simulation engine (`src/lib/quant/monteCarlo.ts`) supporting Trade Permutation, Trade Bootstrap, and Daily Block Bootstrap with terminal VaR/CVaR and drawdown exceedance probabilities.
+- Implemented bounded 2D parameter grid optimization and neighbor-stability scoring (`src/lib/quant/optimization.ts`), strictly causal rolling/expanding Walk-Forward Analysis with optional holdout (`src/lib/quant/walkForward.ts`), and 5 hypothetical stress-testing scenarios (`src/lib/quant/stressTesting.ts`).
+- Added Web Worker execution with progress reporting and cancellation (`src/workers/quantWorker.ts`, `src/hooks/useQuantWorker.ts`).
+- Built Monte Carlo & Stress Testing (`/monte-carlo`) and Optimization & Walk-Forward (`/optimization`) workspaces with fan charts and 2D sensitivity heatmaps.
+- Added Phase 5 unit and UI tests (`tests/phase5.test.tsx`).
+
 ## [0.5.0] — Phase 4: Institutional Performance & Risk Analytics
 - Implemented statistical, risk, and performance metric modules (`src/lib/quant/statistics.ts`, `src/lib/quant/risk.ts`, `src/lib/quant/metrics.ts`) covering CAGR, Sharpe, Sortino, Calmar, Information Ratio, Beta, Jensen's Alpha, VaR/CVaR, Skewness, Excess Kurtosis, Profit Factor, Expectancy, and compounded monthly/annual return matrices.
 - Built shared `useBacktestStore` for cross-workspace synchronization and trade selection.

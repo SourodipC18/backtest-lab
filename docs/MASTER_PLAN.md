@@ -64,10 +64,10 @@
 - [x] Hand-calculated financial reference tests.
 
 ### Phase 5 — Monte Carlo, Stress Testing & Optimization
-- [ ] 3 Monte Carlo methods (Trade Permutation, Trade Bootstrap, Block Bootstrap) in Web Worker with seeded PRNG & cancellation.
-- [ ] Equity fan chart, tail-risk VaR/CVaR, drawdown exceedance probabilities (`/monte-carlo`).
-- [ ] Grid parameter sensitivity engine + 2D Sharpe/metric heatmap + chronological Walk-Forward Analysis (`/optimization`).
-- [ ] Stress-testing scenarios (cost shock, slippage shock, delayed execution, volatility/gap shocks).
+- [x] 3 Monte Carlo methods (Trade Permutation, Trade Bootstrap, Block Bootstrap) in Web Worker with seeded PRNG & cancellation.
+- [x] Equity fan chart, tail-risk VaR/CVaR, drawdown exceedance probabilities (`/monte-carlo`).
+- [x] Grid parameter sensitivity engine + 2D Sharpe/metric heatmap + chronological Walk-Forward Analysis (`/optimization`).
+- [x] Stress-testing scenarios (cost shock, slippage shock, delayed execution, volatility/gap shocks).
 
 ### Phase 6 — Advanced Research Workspace
 - [ ] Strategy Comparison (`/comparison`) with aligned evaluation periods & incompatibility warnings.

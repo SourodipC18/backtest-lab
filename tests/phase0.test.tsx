@@ -11,7 +11,7 @@ import { ThemeSync } from "@/components/layout/ThemeSync";
 import LandingPage from "@/app/page";
 import DashboardPage from "@/app/dashboard/page";
 import SettingsPage from "@/app/settings/page";
-import MonteCarloPage from "@/app/monte-carlo/page";
+import ComparisonPage from "@/app/comparison/page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -47,6 +47,8 @@ describe("Phase 0 — Formatters & Navigation Contract", () => {
       "backtest",
       "analytics",
       "risk",
+      "monte-carlo",
+      "optimization",
       "settings",
     ]);
   });
@@ -81,7 +83,7 @@ describe("Phase 0 — Workstation Store, Theme & Shell", () => {
     expect(screen.getByText("BacktestLab")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Market Data")).toBeInTheDocument();
-    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(3);
 
     fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/i }));
     expect(useWorkstationStore.getState().sidebarCollapsed).toBe(true);
@@ -168,13 +170,13 @@ describe("Phase 0 — Pages", () => {
   it("renders PlannedModuleState cleanly on unfinished module routes", () => {
     render(
       <TooltipProvider>
-        <MonteCarloPage />
+        <ComparisonPage />
       </TooltipProvider>
     );
 
     expect(
-      screen.getByRole("heading", { name: "Monte Carlo & Stress Testing" })
+      screen.getByRole("heading", { name: "Strategy Comparison" })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Phase 5 — Planned/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 6 — Planned/i)).toBeInTheDocument();
   });
 });

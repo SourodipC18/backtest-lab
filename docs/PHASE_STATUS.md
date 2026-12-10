@@ -9,7 +9,7 @@ Status Legend: `Not started` | `In progress` | `Implemented` | `Tested` | `Verif
 | **Phase 2** | Quantitative Backtesting Engine | `Verified` | 14 indicators, causal bar-by-bar engine, portfolio accounting, costs, risk stops, benchmarks & interactive terminal verified |
 | **Phase 3** | Visual Strategy Builder | `Verified` | 10 templates, typed Rule AST, causal compiler, IndexedDB strategy persistence & price overlays verified |
 | **Phase 4** | Institutional Performance & Risk Analytics | `Verified` | Full metrics/risk/statistics engine, monthly heatmap, rolling 30/60/90 charts, underwater drawdown, and synchronized trade ledger verified |
-| **Phase 5** | Monte Carlo, Stress Testing & Optimization | `Not started` | 3 MC methods in Web Worker, parameter grid/heatmap, walk-forward, stress tests |
+| **Phase 5** | Monte Carlo, Stress Testing & Optimization | `Verified` | Seeded 3-method Monte Carlo, Web Worker cancellation, 2D parameter sensitivity heatmap, leak-free walk-forward & stress tests verified |
 | **Phase 6** | Advanced Research Workspace | `Not started` | Strategy comparison, immutable experiment history, dynamic dashboard |
 | **Phase 7** | Market Data Integrations & Professional Exports | `Not started` | `/api/market-data` adapters, print PDF tear sheet, formula-safe CSV/JSON exports |
 | **Phase 8** | Production Hardening & Deployment | `Not started` | Quant reference suite, Playwright E2E, security/a11y audit, Vercel deployment |
