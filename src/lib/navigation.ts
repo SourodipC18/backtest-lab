@@ -103,7 +103,7 @@ export const WORKSPACE_NAV_ITEMS: NavItem[] = [
     label: "Reports",
     href: "/reports",
     iconName: "FileText",
-    status: "planned",
+    status: "ready",
     phase: "Phase 7",
     description: "Institutional 2-page PDF tear sheets and formula-safe CSV/JSON exports.",
   },

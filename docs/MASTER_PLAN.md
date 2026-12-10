@@ -76,9 +76,9 @@
 - [x] Extensible multi-asset portfolio foundation (separately tested).
 
 ### Phase 7 — Market Data Integrations & Professional Exports
-- [ ] Next.js `/api/market-data` route with provider adapters, validation, caching, rate limiting, and no-key/optional-key support.
-- [ ] Print-ready 2-page institutional PDF tear sheet (`/reports`).
-- [ ] CSV (with formula-injection protection) & JSON exports.
+- [x] Next.js `/api/market-data` route with provider adapters, validation, caching, rate limiting, and no-key/optional-key support.
+- [x] Print-ready 2-page institutional PDF tear sheet (`/reports`).
+- [x] CSV (with formula-injection protection) & JSON exports.
 - [ ] Optional cloud sync architecture (non-blocking).
 
 ### Phase 8 — Production Hardening & Deployment

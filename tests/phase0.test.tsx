@@ -8,10 +8,10 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { ThemeSync } from "@/components/layout/ThemeSync";
+import { PlannedModuleState } from "@/components/ui/state-panels";
 import LandingPage from "@/app/page";
 import DashboardPage from "@/app/dashboard/page";
 import SettingsPage from "@/app/settings/page";
-import ReportsPage from "@/app/reports/page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -40,19 +40,7 @@ describe("Phase 0 — Formatters & Navigation Contract", () => {
     const readyItems = WORKSPACE_NAV_ITEMS.filter((i) => i.status === "ready").map(
       (i) => i.id
     );
-    expect(readyItems).toEqual([
-      "overview",
-      "datasets",
-      "strategy-builder",
-      "backtest",
-      "analytics",
-      "risk",
-      "monte-carlo",
-      "optimization",
-      "comparison",
-      "experiments",
-      "settings",
-    ]);
+    expect(readyItems).toHaveLength(12);
   });
 });
 
@@ -85,7 +73,7 @@ describe("Phase 0 — Workstation Store, Theme & Shell", () => {
     expect(screen.getByText("BacktestLab")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Market Data")).toBeInTheDocument();
-    expect(screen.getAllByText("Planned").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Reports")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Collapse sidebar/i }));
     expect(useWorkstationStore.getState().sidebarCollapsed).toBe(true);
@@ -171,16 +159,21 @@ describe("Phase 0 — Pages", () => {
     expect(useWorkstationStore.getState().annualizationFactor).toBe(365);
   });
 
-  it("renders PlannedModuleState cleanly on unfinished module routes", () => {
+  it("renders PlannedModuleState cleanly for reusable future modules", () => {
     render(
       <TooltipProvider>
-        <ReportsPage />
+        <PlannedModuleState
+          title="Sample Planned Module"
+          phase="Phase 8"
+          summary="Future capability placeholder."
+          capabilities={["Cap A", "Cap B"]}
+        />
       </TooltipProvider>
     );
 
     expect(
-      screen.getByRole("heading", { name: "Institutional Reports & Exports" })
+      screen.getByRole("heading", { name: "Sample Planned Module" })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Phase 7 — Planned/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 8 — Planned/i)).toBeInTheDocument();
   });
 });

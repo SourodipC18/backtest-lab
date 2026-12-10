@@ -1,5 +1,10 @@
 # BacktestLab — Changelog
 
+## [0.8.0] — Phase 7: Market Data Integrations & Professional Exports
+- Implemented `/api/market-data` Next.js route with Zod validation, 15-minute server cache, rate limiting, retry backoff, and provider adapters for zero-key Stooq EOD plus optional Twelve Data and Alpha Vantage (`src/lib/data/marketProviders.ts`, `src/app/api/market-data/route.ts`).
+- Integrated 1-click EOD stock fetching into Market Data Explorer (`/datasets`).
+- Implemented institutional 2-page print-ready PDF tear sheet and complete CSV/JSON export suite (`src/app/reports/page.tsx`, `src/lib/data/exporters.ts`, `@media print` rules in `globals.css`).
+
 ## [0.7.0] — Phase 6: Advanced Research Workspace
 - Implemented immutable `ExperimentRecord` ledger with dataset content hash, strategy snapshot, engine version, tags, research notes, and IndexedDB persistence (`src/types/experiment.ts`, `src/stores/experimentStore.ts`, `src/app/experiments/page.tsx`).
 - Implemented aligned Strategy Comparison engine and workspace (`src/lib/quant/comparison.ts`, `src/app/comparison/page.tsx`) with normalized equity curves, comparative drawdowns, risk-return scatter, correlation matrix, and currency/frequency/dataset incompatibility warnings.

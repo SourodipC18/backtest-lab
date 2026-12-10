@@ -24,6 +24,7 @@ import { computeDatasetStatistics } from "@/lib/validation/ohlcvValidator";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
 import { useMarketDataStore } from "@/stores/marketDataStore";
 import { useWorkstationStore } from "@/stores/workstationStore";
+import type { MarketDataset } from "@/types/market";
 
 export default function DatasetsPage() {
   const datasets = useMarketDataStore((s) => s.datasets);
@@ -40,6 +41,49 @@ export default function DatasetsPage() {
   const setDateRange = useWorkstationStore((s) => s.setDateRange);
 
   const [showImporter, setShowImporter] = useState(false);
+  const [tickerInput, setTickerInput] = useState("SPY");
+  const [fetchingTicker, setFetchingTicker] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [fetchNotice, setFetchNotice] = useState<string | null>(null);
+
+  const handleFetchTicker = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sym = tickerInput.trim();
+    if (!sym) return;
+    setFetchingTicker(true);
+    setFetchError(null);
+    setFetchNotice(null);
+    try {
+      const res = await fetch(
+        `/api/market-data?symbol=${encodeURIComponent(sym)}&marketType=equity`
+      );
+      const data = (await res.json()) as {
+        error?: string;
+        metadata?: MarketDataset["metadata"];
+        bars?: MarketDataset["bars"];
+        validationReport?: MarketDataset["validationReport"];
+        providerUsed?: string;
+        delayedNotice?: string;
+      };
+      if (!res.ok || !data.metadata || !data.bars) {
+        throw new Error(data.error || "Failed to fetch historical ticker.");
+      }
+      await addDataset({
+        metadata: data.metadata,
+        bars: data.bars,
+        validationReport: data.validationReport,
+      });
+      setFetchNotice(
+        `Loaded ${data.metadata.symbol} (${data.bars.length} bars via ${data.providerUsed}). ${data.delayedNotice ?? ""}`
+      );
+    } catch (err) {
+      setFetchError(
+        err instanceof Error ? err.message : "Failed to fetch ticker."
+      );
+    } finally {
+      setFetchingTicker(false);
+    }
+  };
 
   useEffect(() => {
     void initDatasets();
@@ -100,15 +144,45 @@ export default function DatasetsPage() {
             </p>
           </div>
 
-          <Button
-            variant={showImporter ? "outline" : "primary"}
-            size="sm"
-            onClick={() => setShowImporter((v) => !v)}
-          >
-            <Upload className="h-3.5 w-3.5" />
-            {showImporter ? "Hide Importer" : "Import CSV / JSON"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <form onSubmit={handleFetchTicker} className="flex items-center gap-1.5">
+              <input
+                type="text"
+                aria-label="Stock ticker symbol"
+                value={tickerInput}
+                onChange={(e) => setTickerInput(e.target.value.toUpperCase())}
+                placeholder="SPY, AAPL..."
+                className="font-num h-8 w-28 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs uppercase text-[var(--text-primary)]"
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                disabled={fetchingTicker}
+              >
+                {fetchingTicker ? "Fetching..." : "Fetch EOD Stock"}
+              </Button>
+            </form>
+            <Button
+              variant={showImporter ? "outline" : "primary"}
+              size="sm"
+              onClick={() => setShowImporter((v) => !v)}
+            >
+              <Upload className="h-3.5 w-3.5" />
+              {showImporter ? "Hide Importer" : "Import CSV / JSON"}
+            </Button>
+          </div>
         </div>
+
+        {fetchNotice ? (
+          <div className="rounded-md border border-[var(--accent-emerald)]/40 bg-[var(--accent-emerald)]/10 px-3 py-2 text-xs text-[var(--accent-emerald)]">
+            {fetchNotice}
+          </div>
+        ) : null}
+
+        {fetchError ? (
+          <ErrorState title="Ticker Fetch Failed" message={fetchError} />
+        ) : null}
 
         {error ? <ErrorState title="Dataset Storage Error" message={error} /> : null}
 

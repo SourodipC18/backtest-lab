@@ -31,8 +31,8 @@ const PHASES = [
   { id: "Phase 3", name: "Visual Strategy Builder", status: "Verified" },
   { id: "Phase 4", name: "Institutional Performance & Risk Analytics", status: "Verified" },
   { id: "Phase 5", name: "Monte Carlo, Stress Testing & Optimization", status: "Verified" },
-  { id: "Phase 6", name: "Advanced Research Workspace", status: "Active" },
-  { id: "Phase 7", name: "Market Data Integrations & Exports", status: "Planned" },
+  { id: "Phase 6", name: "Advanced Research Workspace", status: "Verified" },
+  { id: "Phase 7", name: "Market Data Integrations & Exports", status: "Active" },
   { id: "Phase 8", name: "Production Hardening & Deployment", status: "Planned" },
 ];
 
