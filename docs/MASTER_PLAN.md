@@ -38,12 +38,12 @@
 - [x] Verify: TypeScript strict check, ESLint, Vitest smoke tests, Next.js production build, and live local UI verification.
 
 ### Phase 1 — Market Data Infrastructure
-- [ ] Strongly typed OHLCV & dataset metadata models (`src/types/market.ts`).
-- [ ] Deterministic synthetic sample datasets covering 8 market regimes (clearly labeled synthetic).
-- [ ] CSV & JSON drag-and-drop importer with Papa Parse, column auto-detection & manual mapping, validation report, duplicate/missing-bar detection.
-- [ ] IndexedDB persistence (`src/lib/storage/`) for datasets.
-- [ ] Market Data Explorer (`/datasets`): interactive candlestick + volume chart, stats, searchable table, missing-data report, daily returns histogram, export/delete.
-- [ ] Unit & integration tests for OHLCV validation and ingestion.
+- [x] Strongly typed OHLCV & dataset metadata models (`src/types/market.ts`).
+- [x] Deterministic synthetic sample datasets covering 8 market regimes (clearly labeled synthetic).
+- [x] CSV & JSON drag-and-drop importer with Papa Parse, column auto-detection & manual mapping, validation report, duplicate/missing-bar detection.
+- [x] IndexedDB persistence (`src/lib/storage/`) for datasets.
+- [x] Market Data Explorer (`/datasets`): interactive candlestick + volume chart, stats, searchable table, missing-data report, daily returns histogram, export/delete.
+- [x] Unit & integration tests for OHLCV validation and ingestion.
 
 ### Phase 2 — Quantitative Backtesting Engine
 - [ ] Technical indicators (`indicators.ts`): SMA, EMA, WMA, RSI (Wilder), ATR (Wilder), Bollinger Bands, MACD, ROC, Momentum, Rolling StdDev, Highest High/Lowest Low, Historical Volatility, Drawdown, Volume MA.

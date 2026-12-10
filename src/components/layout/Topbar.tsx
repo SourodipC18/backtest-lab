@@ -48,7 +48,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             <Database className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
             <span className="text-[var(--text-muted)]">Dataset:</span>
             <span className="font-medium text-[var(--text-primary)]">
-              {activeDatasetName ?? "None (Phase 1)"}
+              {activeDatasetName ?? "Select Dataset"}
             </span>
           </Link>
 

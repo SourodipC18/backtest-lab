@@ -16,7 +16,7 @@ export const WORKSPACE_NAV_ITEMS: NavItem[] = [
     label: "Market Data",
     href: "/datasets",
     iconName: "Database",
-    status: "planned",
+    status: "ready",
     phase: "Phase 1",
     description: "Sample datasets, CSV/JSON ingestion, OHLCV validation, and price explorer.",
     shortcut: "G D",

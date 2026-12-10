@@ -18,8 +18,8 @@ import { useWorkstationStore } from "@/stores/workstationStore";
 import { WORKSPACE_NAV_ITEMS } from "@/lib/navigation";
 
 const PHASES = [
-  { id: "Phase 0", name: "Project Foundation & Design System", status: "Active" },
-  { id: "Phase 1", name: "Market Data Infrastructure", status: "Planned" },
+  { id: "Phase 0", name: "Project Foundation & Design System", status: "Verified" },
+  { id: "Phase 1", name: "Market Data Infrastructure", status: "Active" },
   { id: "Phase 2", name: "Quantitative Backtesting Engine", status: "Planned" },
   { id: "Phase 3", name: "Visual Strategy Builder", status: "Planned" },
   { id: "Phase 4", name: "Institutional Performance & Risk Analytics", status: "Planned" },
@@ -42,7 +42,7 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <Badge variant="info">Workstation Overview</Badge>
-              <Badge variant="positive">Phase 0 Verified Shell</Badge>
+              <Badge variant="positive">Phase 1 Market Data Active</Badge>
             </div>
             <h1 className="mt-2 text-xl font-semibold tracking-tight text-[var(--text-primary)]">
               Quantitative Research Workstation
@@ -63,7 +63,7 @@ export default function DashboardPage() {
             <Button asChild variant="primary" size="sm">
               <Link href="/datasets">
                 <Database className="h-3.5 w-3.5" />
-                Market Data (Phase 1)
+                Explore Market Data
               </Link>
             </Button>
           </div>
@@ -137,12 +137,24 @@ export default function DashboardPage() {
             actionHref="/backtest"
           />
 
-          <EmptyState
-            title="No Imported Datasets in IndexedDB"
-            description="Synthetic market regimes and CSV/JSON OHLCV ingestion launch in Phase 1 under Market Data."
-            actionLabel="View Market Data Spec"
-            actionHref="/datasets"
-          />
+          <Card>
+            <CardHeader>
+              <CardTitle>Market Data Library Ready</CardTitle>
+              <Badge variant="positive">8 Synthetic Regimes</Badge>
+            </CardHeader>
+            <CardContent className="space-y-3 p-4 text-xs text-[var(--text-secondary)]">
+              <p>
+                8 deterministic synthetic market regimes are available immediately, and
+                CSV/JSON OHLCV files persist locally in IndexedDB.
+              </p>
+              <Button asChild variant="primary" size="sm">
+                <Link href="/datasets">
+                  Open Market Data Explorer
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Phase Implementation Tracker & Workspace Index */}
@@ -150,7 +162,7 @@ export default function DashboardPage() {
           <Card className="lg:col-span-6">
             <CardHeader>
               <CardTitle>Sequential Phase Roadmap</CardTitle>
-              <Badge variant="info">Phase 0 Active</Badge>
+              <Badge variant="info">Phase 1 Active</Badge>
             </CardHeader>
             <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
               {PHASES.map((phase) => (
@@ -159,7 +171,7 @@ export default function DashboardPage() {
                   className="flex items-center justify-between px-4 py-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    {phase.status === "Active" ? (
+                    {phase.status === "Active" || phase.status === "Verified" ? (
                       <CheckCircle2 className="h-4 w-4 text-[var(--accent-emerald)]" />
                     ) : (
                       <Clock className="h-4 w-4 text-[var(--text-muted)]" />
@@ -169,7 +181,13 @@ export default function DashboardPage() {
                     </span>
                     <span className="text-[var(--text-secondary)]">{phase.name}</span>
                   </div>
-                  <Badge variant={phase.status === "Active" ? "positive" : "planned"}>
+                  <Badge
+                    variant={
+                      phase.status === "Active" || phase.status === "Verified"
+                        ? "positive"
+                        : "planned"
+                    }
+                  >
                     {phase.status}
                   </Badge>
                 </div>

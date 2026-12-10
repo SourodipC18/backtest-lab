@@ -5,7 +5,7 @@ Status Legend: `Not started` | `In progress` | `Implemented` | `Tested` | `Verif
 | Phase | Name | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Project Foundation & Design System | `Verified` | Next.js 16 + TS strict + Tailwind v4 + layout shell, docs, 10 Vitest tests, lint & build verified; note: Electron webview snapshot tool unavailable, verified via RTL + HTTP 200 live server checks |
-| **Phase 1** | Market Data Infrastructure | `Not started` | Next phase: OHLCV model, synthetic regimes, CSV/JSON ingestion, IndexedDB, Explorer |
+| **Phase 1** | Market Data Infrastructure | `Verified` | OHLCV schema, 8 deterministic synthetic regimes, CSV/JSON validator, IndexedDB store, and Market Data Explorer verified |
 | **Phase 2** | Quantitative Backtesting Engine | `Not started` | Indicators, causal bar-by-bar engine, accounting, costs, risk controls, benchmark |
 | **Phase 3** | Visual Strategy Builder | `Not started` | 10 templates, typed rule AST, strategy management & overlays |
 | **Phase 4** | Institutional Performance & Risk Analytics | `Not started` | Metrics suite, interactive charts, monthly heatmap, rolling analytics, trade ledger |
