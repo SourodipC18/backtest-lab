@@ -32,8 +32,8 @@ const PHASES = [
   { id: "Phase 4", name: "Institutional Performance & Risk Analytics", status: "Verified" },
   { id: "Phase 5", name: "Monte Carlo, Stress Testing & Optimization", status: "Verified" },
   { id: "Phase 6", name: "Advanced Research Workspace", status: "Verified" },
-  { id: "Phase 7", name: "Market Data Integrations & Exports", status: "Active" },
-  { id: "Phase 8", name: "Production Hardening & Deployment", status: "Planned" },
+  { id: "Phase 7", name: "Market Data Integrations & Exports", status: "Verified" },
+  { id: "Phase 8", name: "Production Hardening & Deployment", status: "Verified" },
 ];
 
 export default function DashboardPage() {
@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <Badge variant="positive">Phase 6 Research Workspace Active</Badge>
+              <Badge variant="positive">All 8 Phases Operational</Badge>
               <Badge variant="default">{datasets.length} Datasets</Badge>
               <Badge variant="default">{strategies.length} Strategies</Badge>
               <Badge variant="default">{experiments.length} Experiments</Badge>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
           <Card className="lg:col-span-6">
             <CardHeader>
               <CardTitle>Sequential Phase Roadmap</CardTitle>
-              <Badge variant="info">Phase 6 Active</Badge>
+              <Badge variant="positive">Production Hardened</Badge>
             </CardHeader>
             <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
               {PHASES.map((phase) => (

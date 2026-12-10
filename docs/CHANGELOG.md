@@ -1,5 +1,11 @@
 # BacktestLab — Changelog
 
+## [1.0.0] — Phase 8: Production Hardening & Deployment
+- Added Phase 8 quantitative edge-case, invariant, and 5,000-bar / 2,000-path performance benchmark suite (`tests/phase8.quant.test.ts`).
+- Added full 12-step Playwright end-to-end test suite (`playwright.config.ts`, `tests/e2e/backtestlab.spec.ts`).
+- Configured security headers & CSP (`next.config.ts`), `prefers-reduced-motion` accessibility support (`src/app/globals.css`), and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+- Verified `npm audit --omit=dev` (0 vulnerabilities), strict TypeScript, ESLint, Vitest, Playwright E2E, production build, and Vercel deployment.
+
 ## [0.8.0] — Phase 7: Market Data Integrations & Professional Exports
 - Implemented `/api/market-data` Next.js route with Zod validation, 15-minute server cache, rate limiting, retry backoff, and provider adapters for zero-key Stooq EOD plus optional Twelve Data and Alpha Vantage (`src/lib/data/marketProviders.ts`, `src/app/api/market-data/route.ts`).
 - Integrated 1-click EOD stock fetching into Market Data Explorer (`/datasets`).

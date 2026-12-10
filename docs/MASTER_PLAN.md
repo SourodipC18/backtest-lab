@@ -82,7 +82,7 @@
 - [ ] Optional cloud sync architecture (non-blocking).
 
 ### Phase 8 — Production Hardening & Deployment
-- [ ] Full quantitative invariant & lookahead test suite.
-- [ ] Playwright end-to-end suite covering all 12 critical user workflows.
-- [ ] Performance benchmarking, security & accessibility audit, CSP, CI workflow.
-- [ ] Production build & Vercel deployment verification.
+- [x] Full quantitative invariant & lookahead test suite.
+- [x] Playwright end-to-end suite covering all 12 critical user workflows.
+- [x] Performance benchmarking, security & accessibility audit, CSP, CI workflow.
+- [x] Production build & Vercel deployment verification.
