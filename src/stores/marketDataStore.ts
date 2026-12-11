@@ -71,12 +71,15 @@ export const useMarketDataStore = create<MarketDataState>((set, get) => ({
       start: target.metadata.startDate,
       end: target.metadata.endDate,
     });
+    const isCrypto =
+      target.metadata.id === "syn-btc" || target.metadata.marketType === "crypto";
+    workstation.setAnnualizationFactor(isCrypto ? 365 : 252);
   },
 
   addDataset: async (dataset: MarketDataset) => {
     await savePersistedDataset(dataset);
     set((state) => ({
-      datasets: [dataset, ...state.datasets],
+      datasets: [dataset, ...state.datasets.filter((d) => d.metadata.id !== dataset.metadata.id)],
       error: null,
     }));
     const workstation = useWorkstationStore.getState();
@@ -85,6 +88,9 @@ export const useMarketDataStore = create<MarketDataState>((set, get) => ({
       start: dataset.metadata.startDate,
       end: dataset.metadata.endDate,
     });
+    const isCrypto =
+      dataset.metadata.id === "syn-btc" || dataset.metadata.marketType === "crypto";
+    workstation.setAnnualizationFactor(isCrypto ? 365 : 252);
   },
 
   removeDataset: async (id: string) => {

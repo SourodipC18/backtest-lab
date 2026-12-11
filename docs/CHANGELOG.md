@@ -1,5 +1,12 @@
 # BacktestLab — Changelog
 
+## [1.1.0] — Global Market Data & Multi-Provider Upgrade (Phases A–D)
+- Added canonical global symbol & exchange normalizer (`resolveSymbolPlan` in `src/lib/data/marketProviders.ts`) supporting US class shares (`BRK.B`), international exchanges (`.NS`, `.BO`, `.L`, `.DE`, `.PA`, `.AS`, `.TO`, `.HK`, `.T`, `.AX`, `.SW`, `.SS`, `.SZ`, `.SI`, `.KS`, `.SA`), indices (`^GSPC`, `^NSEI`), FX, and crypto pairs.
+- Added global Yahoo Finance EOD chart adapter (`fetchFromYahoo`), `GBp` pence-to-GBP conversion, currency inference, split+dividend `adjustedClose` extraction, and ordered multi-provider fallback chaining (`fetchMarketDataWithFallback`) in `/api/market-data`.
+- Added `/api/market-data/search` autocomplete endpoint (`searchGlobalTickers`) with offline global directory fallback.
+- Upgraded `/datasets` with `GlobalTickerFetcher` (live symbol search dropdown, exchange selector, market-type selector, provider/date controls), accurate `"API"` source & currency badges, annualization auto-sync (`marketDataStore.ts`), and 1-click total-return adjusted dataset scaling (`buildAdjustedCloseDatasetBars`).
+- Added bounded LRU cache + optional Upstash Redis REST persistent caching in `/api/market-data` and tests in `tests/phase9.globalMarket.test.tsx`.
+
 ## [1.0.0] — Phase 8: Production Hardening & Deployment
 - Added Phase 8 quantitative edge-case, invariant, and 5,000-bar / 2,000-path performance benchmark suite (`tests/phase8.quant.test.ts`).
 - Added full 12-step Playwright end-to-end test suite (`playwright.config.ts`, `tests/e2e/backtestlab.spec.ts`).

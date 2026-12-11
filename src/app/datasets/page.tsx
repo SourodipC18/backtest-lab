@@ -14,17 +14,21 @@ import { WorkstationShell } from "@/components/layout/WorkstationShell";
 import { CandlestickVolumeChart } from "@/components/charts/CandlestickVolumeChart";
 import { DailyReturnsHistogram } from "@/components/charts/DailyReturnsHistogram";
 import { DatasetImporter } from "@/components/datasets/DatasetImporter";
+import { GlobalTickerFetcher } from "@/components/datasets/GlobalTickerFetcher";
 import { OhlcvTable } from "@/components/datasets/OhlcvTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/state-panels";
+import { buildAdjustedCloseDatasetBars } from "@/lib/data/marketProviders";
 import { serializeBarsToCsv } from "@/lib/data/importers";
-import { computeDatasetStatistics } from "@/lib/validation/ohlcvValidator";
+import {
+  computeDatasetContentHash,
+  computeDatasetStatistics,
+} from "@/lib/validation/ohlcvValidator";
 import { formatCurrency, formatPercent } from "@/lib/utils/format";
 import { useMarketDataStore } from "@/stores/marketDataStore";
 import { useWorkstationStore } from "@/stores/workstationStore";
-import type { MarketDataset } from "@/types/market";
 
 export default function DatasetsPage() {
   const datasets = useMarketDataStore((s) => s.datasets);
@@ -41,49 +45,8 @@ export default function DatasetsPage() {
   const setDateRange = useWorkstationStore((s) => s.setDateRange);
 
   const [showImporter, setShowImporter] = useState(false);
-  const [tickerInput, setTickerInput] = useState("SPY");
-  const [fetchingTicker, setFetchingTicker] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [fetchNotice, setFetchNotice] = useState<string | null>(null);
-
-  const handleFetchTicker = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const sym = tickerInput.trim();
-    if (!sym) return;
-    setFetchingTicker(true);
-    setFetchError(null);
-    setFetchNotice(null);
-    try {
-      const res = await fetch(
-        `/api/market-data?symbol=${encodeURIComponent(sym)}&marketType=equity`
-      );
-      const data = (await res.json()) as {
-        error?: string;
-        metadata?: MarketDataset["metadata"];
-        bars?: MarketDataset["bars"];
-        validationReport?: MarketDataset["validationReport"];
-        providerUsed?: string;
-        delayedNotice?: string;
-      };
-      if (!res.ok || !data.metadata || !data.bars) {
-        throw new Error(data.error || "Failed to fetch historical ticker.");
-      }
-      await addDataset({
-        metadata: data.metadata,
-        bars: data.bars,
-        validationReport: data.validationReport,
-      });
-      setFetchNotice(
-        `Loaded ${data.metadata.symbol} (${data.bars.length} bars via ${data.providerUsed}). ${data.delayedNotice ?? ""}`
-      );
-    } catch (err) {
-      setFetchError(
-        err instanceof Error ? err.message : "Failed to fetch ticker."
-      );
-    } finally {
-      setFetchingTicker(false);
-    }
-  };
 
   useEffect(() => {
     void initDatasets();
@@ -126,6 +89,33 @@ export default function DatasetsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handleCreateAdjustedCopy = async () => {
+    if (!activeDataset) return;
+    const { bars: scaledBars, convertedCount } = buildAdjustedCloseDatasetBars(
+      activeDataset.bars
+    );
+    if (convertedCount === 0 || scaledBars.length === 0) return;
+    const contentHash = computeDatasetContentHash(scaledBars);
+    const now = new Date().toISOString();
+    await addDataset({
+      metadata: {
+        ...activeDataset.metadata,
+        id: `${activeDataset.metadata.id}_tr`,
+        name: `${activeDataset.metadata.symbol} (Total-Return Adjusted)`,
+        adjustmentMethod: "total-return-adjusted",
+        contentHash,
+        createdAt: now,
+        updatedAt: now,
+        description: `Proportional OHLC series rescaled by adjustedClose / close (${convertedCount} bars) for split + dividend backtesting.`,
+      },
+      bars: scaledBars,
+      validationReport: activeDataset.validationReport,
+    });
+    setFetchNotice(
+      `Created total-return adjusted copy for ${activeDataset.metadata.symbol} (${convertedCount} bars rescaled).`
+    );
+  };
+
   return (
     <WorkstationShell>
       <div className="mx-auto max-w-7xl space-y-5">
@@ -139,30 +129,19 @@ export default function DatasetsPage() {
               Market Data Explorer
             </h1>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Inspect 8 deterministic synthetic market regimes or import validated CSV/JSON
-              OHLCV datasets stored locally in your browser.
+              Fetch global EOD stocks, ETFs, crypto, FX &amp; indices, inspect 8
+              deterministic synthetic regimes, or import validated CSV/JSON datasets.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <form onSubmit={handleFetchTicker} className="flex items-center gap-1.5">
-              <input
-                type="text"
-                aria-label="Stock ticker symbol"
-                value={tickerInput}
-                onChange={(e) => setTickerInput(e.target.value.toUpperCase())}
-                placeholder="SPY, AAPL..."
-                className="font-num h-8 w-28 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs uppercase text-[var(--text-primary)]"
-              />
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                disabled={fetchingTicker}
-              >
-                {fetchingTicker ? "Fetching..." : "Fetch EOD Stock"}
-              </Button>
-            </form>
+          <div className="flex flex-wrap items-start gap-2">
+            <GlobalTickerFetcher
+              onLoaded={async (ds, info) => {
+                await addDataset(ds);
+                setFetchNotice(info);
+              }}
+              onError={(err) => setFetchError(err)}
+            />
             <Button
               variant={showImporter ? "outline" : "primary"}
               size="sm"
@@ -226,12 +205,23 @@ export default function DatasetsPage() {
                       <span className="font-num text-xs font-semibold text-[var(--text-primary)]">
                         {ds.metadata.symbol}
                       </span>
-                      <Badge
-                        variant={ds.metadata.isSynthetic ? "warning" : "info"}
-                        className="text-[9px] px-1 py-0"
-                      >
-                        {ds.metadata.isSynthetic ? "Synthetic" : ds.metadata.source === "json-upload" ? "JSON" : "CSV"}
-                      </Badge>
+                      <div className="flex items-center gap-1">
+                        <span className="font-num text-[9px] text-[var(--text-muted)]">
+                          {ds.metadata.currency}
+                        </span>
+                        <Badge
+                          variant={ds.metadata.isSynthetic ? "warning" : "info"}
+                          className="text-[9px] px-1 py-0"
+                        >
+                          {ds.metadata.isSynthetic
+                            ? "Synthetic"
+                            : ds.metadata.source === "api-fetch"
+                            ? "API"
+                            : ds.metadata.source === "json-upload"
+                            ? "JSON"
+                            : "CSV"}
+                        </Badge>
+                      </div>
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
                       {ds.metadata.name}
@@ -290,6 +280,16 @@ export default function DatasetsPage() {
                           <Download className="h-3.5 w-3.5" />
                           Export CSV
                         </Button>
+                        {!activeDataset.metadata.id.endsWith("_tr") &&
+                        activeDataset.bars.some((b) => b.adjustedClose !== undefined) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => void handleCreateAdjustedCopy()}
+                          >
+                            Total-Return Copy
+                          </Button>
+                        ) : null}
                         {activeDataset.metadata.source !== "synthetic-preset" ? (
                           <Button
                             variant="destructive"
